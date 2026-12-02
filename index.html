@@ -712,7 +712,7 @@ function tickSlot(id, t, open) {
     const next = t.nextOpen && t.day < TOTAL_DAYS ? `Next check-in in ${clockSpan(t.nextOpen - t.now)}` : "";
     setText(u.resultSub, done ? `at ${timeFormat.format(stampOf(id, t.today))}${next && mine ? `. ${next}` : ""}` : next);
     const undoLeft = done && open ? Math.min(stampOf(id, t.today) + UNDO_MS, t.closeAt) - t.now : 0;
-    u.undo.hidden = isGuest() || !(undoLeft > 0);
+    u.undo.hidden = !mine || !(undoLeft > 0);   // only the signed-in player can undo, and only their own
     if (undoLeft > 0) setText(u.undo, `Undo ${clockSpan(Math.min(undoLeft, UNDO_MS)).slice(4)}`);
     return;
   }
@@ -864,14 +864,14 @@ function checkIn(id) {
   });
 }
 
-function undo(id) {
-  if (saving[id] || isGuest()) return;
-  return withLogin(id, async (ref) => {
-    const t = timeline(Date.now());
-    const limit = Math.min(stampOf(id, t.today) + UNDO_MS, t.closeAt);
-    if (t.phase !== "open" || !isDone(id, t.today) || t.now >= limit) return toast("It's too late to undo.", true);
-    if (await writeEntry(ref, id, t.today, false)) toast("Check-in undone.");
-  });
+// Undo is only for your own check-in, from your own login. Nobody can undo the other player,
+// even with their PIN, and the Firestore rules reject it from any other login.
+async function undo(id) {
+  if (saving[id] || id !== me) return;
+  const t = timeline(Date.now());
+  const limit = Math.min(stampOf(id, t.today) + UNDO_MS, t.closeAt);
+  if (t.phase !== "open" || !isDone(id, t.today) || t.now >= limit) return toast("It's too late to undo.", true);
+  if (await writeEntry(contestRef, id, t.today, false)) toast("Check-in undone.");
 }
 
 async function writeEntry(ref, id, key, done) {
