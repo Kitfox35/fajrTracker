@@ -46,4 +46,4 @@ GitHub Pages can keep serving an old version for several minutes. Test in an inc
 ## Good to know
 - If you change `WINDOW_START` or `WINDOW_END`, change `windowStart()` and `windowEnd()` in the rules too.
 - Browsers need the Firebase config to connect, so it is visible on the deployed site. The rules and logins are what protect the data.
-- Missed days are worked out from the date, so nobody needs the app open at 6:40.
+- Missed days are worked out from the date, so nobody needs the app open when the window closes.

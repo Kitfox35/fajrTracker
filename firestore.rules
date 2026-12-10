@@ -27,7 +27,7 @@ service cloud.firestore {
 
     // Minutes after midnight, Los Angeles time.
     function windowStart() { return 5 * 60 + 15; }  // 05:15
-    function windowEnd()   { return 6 * 60 + 40; }  // 06:40
+    function windowEnd()   { return 8 * 60 + 40; }  // 08:40
 
     // ---- Los Angeles time (handles daylight saving) ----
 

@@ -338,7 +338,7 @@ const FIREBASE_CONFIG = {
 
 /* ===== CONTEST CONFIG ===== */
 const WINDOW_START = "05:15";   // Los Angeles time. If you change these two,
-const WINDOW_END   = "06:40";   // also change windowStart()/windowEnd() in the Firestore rules.
+const WINDOW_END   = "08:40";   // also change windowStart()/windowEnd() in the Firestore rules.
 const START_DATE   = "";        // "YYYY-MM-DD". Blank = tomorrow. Only prefills the setup screen.
 const PLAYERS = {               // No PINs here. Firebase Authentication checks them.
   zayd: { name: "Zayd", login: "zayd@fajr.com" },
@@ -453,7 +453,7 @@ function timeline(now) {
   return t;
 }
 
-// made | missed | today | upcoming. "Missed" is computed, so it needs no app open at 6:40.
+// made | missed | today | upcoming. "Missed" is computed, so it needs no app open when the window closes.
 function dayState(id, n, t) {
   if (isDone(id, addDays(t.start, n - 1))) return "made";
   if (n < t.day || (n === t.day && t.now >= t.closeAt)) return "missed";
@@ -854,7 +854,7 @@ $("shareBtn").addEventListener("click", async () => {
 function checkIn(id) {
   if (saving[id] || isGuest()) return;
   return withLogin(id, async (ref) => {
-    const t = timeline(Date.now());   // re-check: the PIN pad may have been open across 6:40
+    const t = timeline(Date.now());   // re-check: the PIN pad may have been open across the window close
     if (t.phase !== "open") return toast("The check-in window is closed.", true);
     if (isDone(id, t.today)) return;
     if (await writeEntry(ref, id, t.today, true)) {
